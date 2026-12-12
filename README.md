@@ -1,6 +1,6 @@
 # SoHo After Dark
 
-[**Explore the interactive scene**](https://soho-after-dark.greyblanket32.chatgpt.site/)
+[**Explore the interactive scene**](https://soho-after-dark.greyblanket32.chatgpt.site/) · [**Download the 1080p tour**](https://github.com/vbingole/interactive_NYC_3D_model/raw/refs/heads/main/media/SoHo-After-Dark.mp4) (MP4, 22 MB)
 
 Watch a 6 train pull into Spring Street beneath a moving slice of Manhattan. Follow a yellow cab through the intersection, drop down to the platform, or play the 28.5-second camera tour and take over the view at any point.
 
