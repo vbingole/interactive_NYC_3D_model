@@ -26,12 +26,24 @@ nav button[aria-pressed=true]{background:#e7ebee;color:#111820}
 @media(max-width:920px){#hint{display:none}}
 @media(max-width:610px),(max-height:540px){header{top:14px;left:14px;right:14px}footer{bottom:15px;left:10px;right:10px}h1{font-size:17px}.badge{height:34px;width:34px;font-size:21px}small{font-size:8px}.name{gap:7px}.row{gap:4px}.row button{width:34px;height:34px}nav button{font-size:12px;padding:0 12px;height:32px}nav svg{display:none}#resetGroup{display:none}}
 @media(max-width:370px){#full{display:none}}
+
+#tour{width:auto;border-radius:32px;padding:0 16px;gap:8px;color:#f6f9fc;font-size:13px}
+#tour svg{height:15px;width:15px;fill:currentColor;stroke:none}
+#tour[aria-pressed=true]{color:#97f6c5;border-color:#7ee5b18f}
+.touring footer{opacity:0;visibility:hidden}
+.touring header .row button:is(#orbit,#clean){display:none}
+.touring header .name{opacity:0}
+header .name,footer{transition:opacity .38s}
+@media(max-width:830px){#tour{padding:0 11px;font-size:12px;gap:5px}#clean{display:none}}
+@media(max-width:460px){#full,#orbit{display:none}.row{gap:4px}.badge{width:29px;height:29px;font-size:19px}.name{gap:6px}}
+@media(max-width:345px){.name small{display:none}.badge{display:none}}
 </style></head><body>
 <canvas tabindex="0" aria-label="Interactive Spring Street cutaway. Drag to orbit, scroll to zoom, shift-drag to pan. Use 1, 2 or 3 to change views."></canvas>
 <div id="loader"><div>Spring St<br><span>Lighting the block</span></div></div>
 <div id="hud">
 <header><div class="name"><div class="badge">6</div><div><h1>Spring St</h1><small>SoHo, Manhattan</small></div></div>
 <div class="row">
+<button id="tour" title="Play the 28-second camera tour (T)" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M3 2L14 8L3 14Z"/></svg><span>Play tour</span></button>
 <button id="audio" aria-label="Play city sounds" aria-pressed="false" title="Play city sounds (M)"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M16 9l6 6m0-6-6 6"/></svg></button>
 <button id="pause" aria-label="Pause motion" title="Pause motion (Space)"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg></button>
 <button id="orbit" aria-label="Auto rotate" aria-pressed="false" title="Auto rotate (A)"><svg viewBox="0 0 24 24"><path d="M7 9c-3 1-5 2.4-5 4 0 3 4.6 5 10 5s10-2 10-5c0-2-3.2-4.7-10-4.7M15 5l-3.5 3.3L15 12"/></svg></button>
@@ -1091,9 +1103,10 @@ function soundscape(){
   if(!on){prev=time;return}
   let [x,d]=trainPos(time),elapsed=cycle(time+6,31)-10;
   let speed=max(0,-elapsed*.98,(elapsed-9)*1.06);
-  let amp=(view===2?1.2:view===0?.77:.42)*clamp(min(1,(x+45)/24,(84-x)/28),0,1);
+  let focus=touring?(cam[1]<-1?2:cam[5]<65?1:0):view;
+  let amp=(focus===2?1.2:focus===0?.77:.42)*clamp(min(1,(x+45)/24,(84-x)/28),0,1);
   let cars=traffic(time),near=cars.reduce((acc,[u,v])=>acc+1/(1+((u-cam[0])**2+(v-7)**2)*.026),0);
-  let road=(view===1?1.17:view===2?.19:.76);
+  let road=(focus===1?1.17:focus===2?.19:.76);
   target(street.amp,road*(.047+.021*min(3,near)));
   target(rubber.amp,road*(.012+.016*min(3,near)));
   target(motors[0].hz,63+near*5,.28);target(motors[1].hz,120+near*7,.24);
@@ -1124,7 +1137,70 @@ async function toggleSound(){
 $('#audio').onclick=toggleSound;
 document.addEventListener('visibilitychange',()=>mix?.update());
 
-function toggleOrbit(v){orbit=v;$('#orbit').setAttribute('aria-pressed',v)}
+let touring=false,tourTime=0;
+const keys=[
+ [0,0,3.55,0,.68,.315,140],
+ [1.9,0,3.8,0,.53,.339,133],
+ [4.8,-4.7,13.8,-3.6,.247,.284,68],
+ [6.7,-8.45,7.84,-1,.105,.161,49],
+ [8.6,-8.7,3.73,1.5,.132,.119,35.3],
+ [10.2,-6.4,2.31,6.4,.24,.089,27.8],
+ [11.45,-3.6,.95,10.6,.342,.043,30.4],
+ [13.45,6.1,-4.83,12.6,.455,.012,26.2],
+ [15.3,12.2,-4.95,12.6,.351,.016,22.1],
+ [17.9,14.05,-4.81,12,.08,.026,21.7],
+ [19.9,10.3,-4.56,11.7,-.112,.027,25.8],
+ [21.8,2.9,-4.38,11.8,-.251,.061,40.4],
+ [23.5,-1,-3.32,10.4,-.112,.126,61],
+ [26.5,0,3.53,0,.39,.317,134],
+ [28.5,0,3.55,0,.573,.32,136]
+];
+const ease=x=>clamp(x,0,1)**2*(3-2*clamp(x,0,1));
+function shot(t){
+ time=t+.48+2.45*ease((t-20.3)/3.12);
+ let i=keys.findIndex(q=>q[0]>t)-1;
+ if(i<0)i=keys.length-2;
+ const a=keys[max(0,i-1)],b=keys[i],c=keys[i+1],d=keys[min(i+2,keys.length-1)],h=c[0]-b[0],u=(t-b[0])/h;
+ cam=b.slice(1).map((v,k)=>{
+  let j=k+1;
+  const left=h*(c[j]-a[j])/(c[0]-a[0]),right=h*(d[j]-b[j])/(d[0]-b[0]);
+  return v+(c[j]-v)*(3-2*u)*u*u+left*u*(1-u)**2+right*u*u*(u-1)
+ })
+}
+
+function showTour(on){
+ touring=on;
+ const b=$('#tour');
+ document.body.classList.toggle('touring',on);
+ b.setAttribute('aria-pressed',on);
+ b.querySelector('span').textContent=on?'End tour':'Play tour';
+ b.title=on?'End tour and explore (T)':'Play the 28-second camera tour (T)';
+ b.querySelector('path').setAttribute('d',on?'M3 3H13V13H3Z':'M3 2L14 8L3 14Z');
+}
+function endTour(){
+ if(!touring)return;
+ showTour(false);
+ const n=tourTime<5.8||tourTime>24.8?0:tourTime<12?1:2;
+ const factor=max(1,1.22*Q/W)/max(1,(n===0?1.22:1.06)*Q/W);
+ cam[5]*=factor;view=n;goal=cam.slice();
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===view))
+}
+function startTour(){
+ if(touring){endTour();return}
+ if(paused)play();
+ toggleOrbit(false);document.body.classList.remove('hidden');
+ tourTime=0;showTour(true);view=0;
+ shot(0);goal=cam.slice();then=0;
+}
+$('#tour').onclick=startTour;
+function advanceTour(dt){
+ if(!touring)return;
+ tourTime=min(28.5,tourTime+dt);
+ shot(tourTime);
+ goal=cam.slice();
+ if(tourTime>=28.5)endTour()
+}
+function toggleOrbit(v){endTour();orbit=v;$('#orbit').setAttribute('aria-pressed',v)}
 function select(n){
  toggleOrbit(false);view=n;goal=presets[n].slice();
  cam[3]=goal[3]+cycle(cam[3]-goal[3]+PI,TAU)-PI;
@@ -1138,7 +1214,7 @@ function play(){
  b.querySelector('path').setAttribute('d',paused?'M7 5l11 7-11 7Z':'M8 5v14M16 5v14')
 }
 function hide(){document.body.classList.toggle('hidden')}
-function zoom(factor){goal[5]=clamp(goal[5]*factor,8,255)}
+function zoom(factor){endTour();goal[5]=clamp(goal[5]*factor,8,255)}
 function drag(dx,dy,pan){
  toggleOrbit(false);
  let a=goal[3],b=goal[4];
@@ -1157,7 +1233,7 @@ function pinch(){
  let [a,b]=points.values();return [H(a.x-b.x,a.y-b.y),(a.x+b.x)/2,(a.y+b.y)/2]
 }
 canvas.onpointerdown=e=>{
- canvas.setPointerCapture(e.pointerId);
+ endTour();canvas.setPointerCapture(e.pointerId);
  points.set(e.pointerId,{x:e.clientX,y:e.clientY})
 };
 canvas.onpointermove=e=>{
@@ -1196,7 +1272,8 @@ window.addEventListener('keydown',e=>{
  if(k==='a')toggleOrbit(!orbit);
  if(k==='f')fullscreen();
  if(k==='r')select(view);
- if(k==='escape')document.body.classList.remove('hidden');
+ if(k==='t'&&!e.repeat)startTour();
+ if(k==='escape'){endTour();document.body.classList.remove('hidden')}
  if(['1','2','3'].includes(k))select(Number(k)-1);
  if(k==='='||k==='+')zoom(.9);
  if(k==='-')zoom(1/.9);
@@ -1211,7 +1288,7 @@ canvas.addEventListener('webglcontextrestored',()=>location.reload());
 let timing=0,samples=0;
 function tick(now){
  let elapsed=then?min(.18,(now-then)*.001):0;then=now;
- if(!paused){time+=elapsed;timing+=elapsed;samples++;
+ if(!paused){if(touring)advanceTour(elapsed);else time+=elapsed;timing+=elapsed;samples++;
   if(samples>=80){if(timing>3.2&&W*Q>990000){pixelBudget=max(900000,W*Q*.67);resize()}samples=0;timing=0}
  }
  if(orbit)goal[3]+=elapsed*.087;
@@ -1227,4 +1304,5 @@ function tick(now){
  requestAnimationFrame(tick)
 }
 init().catch(report)
+
 </script></body></html>

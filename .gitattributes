@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.jpg binary
+*.mp4 binary
+index.html linguist-generated=true
+tests/camera.json linguist-generated=true
