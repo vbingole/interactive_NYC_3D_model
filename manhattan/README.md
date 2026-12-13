@@ -22,6 +22,8 @@ Drag left or right to rotate around the current target. Drag up or down to tilt.
 | / | Search streets, places and named venues |
 | Esc | Stop the camera and dismiss panels |
 
+[Download the 30-second trailer](https://github.com/vbingole/interactive_NYC_3D_model/raw/refs/heads/main/media/Manhattan-City-in-Motion.mp4) or [rebuild the film](film/).
+
 ## Local verification for 5.1
 
 The five automated suites passed. The control tests cover 34 saved views, mode switching, pitch limits, keyboard navigation, interrupted drags, pointer capture, and simulated pinch and twist events. The traffic test runs two simulated minutes at Spring and Lafayette.

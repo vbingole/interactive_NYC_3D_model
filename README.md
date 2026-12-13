@@ -1,8 +1,12 @@
 # Manhattan · City in Motion
 
-[**Download the interactive city**](https://github.com/vbingole/interactive_NYC_3D_model/raw/refs/heads/main/manhattan/Manhattan.html) · [Controls and technical notes](manhattan/README.md) · [Source](manhattan/src) · [Accuracy checks](manhattan/accuracy.json)
+[**Download the interactive city**](https://github.com/vbingole/interactive_NYC_3D_model/raw/refs/heads/main/manhattan/Manhattan.html) · [**Watch the 30-second trailer**](https://github.com/vbingole/interactive_NYC_3D_model/raw/refs/heads/main/media/Manhattan-City-in-Motion.mp4) · [Controls and technical notes](manhattan/README.md) · [Source](manhattan/src) · [Accuracy checks](manhattan/accuracy.json)
 
 Explore Manhattan from the harbor to Inwood, with neighboring waterfronts, changing light, street traffic and a simulated subway ride. Download the 29 MB HTML file and open it in a WebGL 2 browser. It works offline.
+
+[![Manhattan at night from New York Harbor](media/Manhattan-City-in-Motion.jpg)](https://github.com/vbingole/interactive_NYC_3D_model/raw/refs/heads/main/media/Manhattan-City-in-Motion.mp4)
+
+[Behind the film](manhattan/film/) · 11 shots rendered from the model with an original stereo score.
 
 Drag to rotate and tilt, scroll to zoom, or select **Pan** to move across the map. Press **D** for daylight, **S** for Spring Street, **M** for the subway and **T** for the guided tour. The 3D city uses mapped footprints, individually modeled landmarks and generated details. Traffic and transit are simulations.
 
