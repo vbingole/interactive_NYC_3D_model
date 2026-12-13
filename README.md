@@ -1,3 +1,15 @@
+# Manhattan · City in Motion
+
+[**Download the interactive city**](https://github.com/vbingole/interactive_NYC_3D_model/raw/refs/heads/main/manhattan/Manhattan.html) · [Controls and technical notes](manhattan/README.md) · [Source](manhattan/src) · [Accuracy checks](manhattan/accuracy.json)
+
+Explore Manhattan from the harbor to Inwood, with neighboring waterfronts, changing light, street traffic and a simulated subway ride. Download the 29 MB HTML file and open it in a WebGL 2 browser. It works offline.
+
+Drag to rotate and tilt, scroll to zoom, or select **Pan** to move across the map. Press **D** for daylight, **S** for Spring Street, **M** for the subway and **T** for the guided tour. The 3D city uses mapped footprints, individually modeled landmarks and generated details. Traffic and transit are simulations.
+
+The Manhattan project is in [manhattan/](manhattan/). The original SoHo project remains at the repository root.
+
+---
+
 # SoHo After Dark
 
 [**Explore the interactive scene**](https://soho-after-dark.greyblanket32.chatgpt.site/) · [**Download the 1080p tour**](https://github.com/vbingole/interactive_NYC_3D_model/raw/refs/heads/main/media/SoHo-After-Dark.mp4) (MP4, 22 MB)

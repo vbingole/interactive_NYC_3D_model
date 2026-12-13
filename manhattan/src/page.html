@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>Manhattan · City in Motion 5.1</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd28b;--ink:#f4f3ed;--line:#ffffff26;--glass:rgba(12,18,28,.86);--mute:#b6c0cc;--edge:clamp(18px,3vw,52px);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#080f1d}
+*{box-sizing:border-box}html,body{margin:0;overflow:hidden;height:100%;width:100%;user-select:none}button,input{font:inherit;color:inherit;background:none;border:0}button{display:inline-flex;justify-content:center;align-items:center;gap:9px;cursor:pointer;border-radius:10px;transition:background .18s,color .18s;white-space:nowrap;padding:0}button:hover{background:#ffffff17}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#view,#overlay,#shade,#hud,#loading{position:fixed;inset:0;width:100%;height:100%}
+#view{display:block;cursor:grab;touch-action:none;outline:none}#view:active{cursor:grabbing}
+#overlay,#shade,#hud{pointer-events:none}#hud>*{pointer-events:auto}#shade{background:linear-gradient(180deg,#020712a8,transparent 18%,transparent 68%,#050b16b8 97%)}
+#hud,#shade{transition:opacity .3s}body.clean #hud,body.clean #shade{opacity:0}body.clean #hud *{pointer-events:none}
+.glass{background:var(--glass);box-shadow:0 6px 32px #0003, inset 0 0 0 1px var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+header{position:absolute;left:var(--edge);top:calc(var(--edge)*.81);display:flex;align-items:center;gap:13px;filter:drop-shadow(0 2px 6px #0008)}
+header svg{color:var(--gold);width:40px;height:43px;stroke-width:1.45}
+h1{margin:0;font-size:22px;letter-spacing:-.85px;line-height:1.2;font-weight:620}
+.kicker{font:600 10px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold)}
+header .kicker{font-size:9px;margin-top:4px;letter-spacing:3.4px}
+#finder{position:absolute;top:calc(var(--edge)*.81);right:var(--edge);border-radius:14px;overflow:hidden;width:min(324px,50vw);z-index:5}
+#finder.open{width:min(390px,calc(100vw - 2*var(--edge)));background:#0b111cf7}
+#searchBox{height:46px;display:flex;align-items:center;gap:11px;padding:0 14px;color:#ced6df}
+#search{outline:none;flex:1;min-width:0;font-size:14px;color:white;padding:0;user-select:text}#search::placeholder{color:#c6ccd4}
+kbd{font:11px ui-monospace,monospace;color:var(--mute);border:1px solid #ffffff2b;border-radius:5px;padding:2px 6px}
+#results{display:none;border-top:1px solid var(--line);max-height:min(62vh,495px);overflow:auto;padding:8px;overscroll-behavior:contain}
+.open #results{display:block}#results button{width:100%;min-height:44px;justify-content:flex-start;padding:7px 10px;gap:11px;white-space:normal;text-align:left}#results button.active{background:#ffffff14}#results small{margin-left:auto;white-space:nowrap;color:var(--mute)}#results p{color:var(--mute);font-size:12px;margin:7px 10px 10px}
+#results svg{color:var(--gold);width:16px}
+#tools{position:absolute;right:var(--edge);top:48%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:11px}
+.controls{border-radius:14px;display:flex;align-items:center;padding:5px;gap:1px}.controls button,.square{width:39px;height:39px}
+#tools .controls{flex-direction:column}
+.controls .rule{height:21px;border-left:1px solid var(--line);margin:0 5px}
+#tools .rule{width:22px;border-top:1px solid var(--line);height:0;margin:3px 0}
+#compass{border-radius:100%;width:49px;height:49px;display:grid;place-items:center;position:relative}
+#compass svg{width:36px;height:36px;stroke:none}
+#caption{position:absolute;left:var(--edge);bottom:calc(var(--edge) + 22px);max-width:min(48vw,690px);text-shadow:0 1px 9px #030916,0 3px 30px #030916}
+#eyebrow{display:flex;align-items:center;gap:10px}#eyebrow:before{content:'';width:24px;border-bottom:1.5px solid var(--gold)}
+h2{font-weight:530;letter-spacing:-.052em;font-size:clamp(30px,3.55vw,66px);line-height:1.04;margin:11px 0 17px;text-wrap:balance}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#play{background:#ffda98;color:#21180a;height:42px;border-radius:12px;padding:0 17px;font-weight:600}
+#play:hover{background:#ffe5b9}#play svg{width:15px;fill:currentColor}
+#prev,#next{width:40px;height:42px}
+#enter{border:1px solid #ffda9875;color:#ffda98;padding:0 13px;height:42px}
+#counter{font-variant-numeric:tabular-nums;font-size:12px;color:#e4e8ed;padding:0 3px}
+#bar{position:absolute;right:var(--edge);bottom:calc(var(--edge) + 22px)}
+#bar .wide{width:auto;padding:0 12px;font-weight:500;font-size:13px}
+button[aria-pressed=true]{color:var(--gold);background:#ffcf8114}
+#attribution{position:absolute;bottom:13px;left:var(--edge);color:#d6dce6b8;font-size:10px;letter-spacing:.12px;text-shadow:0 1px 4px #000}
+#attribution a{color:inherit;text-decoration:none}#attribution a:hover{text-decoration:underline}
+#location{position:absolute;bottom:13px;right:var(--edge);font:10px ui-monospace,Menlo,monospace;letter-spacing:.65px;color:#f0f3f9bf}
+#resume{position:fixed;right:20px;bottom:18px;opacity:.42;display:none}.clean #resume{display:inline-flex}.clean #resume:hover{opacity:1}
+#progress{position:fixed;top:0;left:0;height:2px;background:var(--gold);pointer-events:none}
+#sheet{position:absolute;right:var(--edge);bottom:calc(var(--edge) + 85px);width:min(375px,calc(100vw - 2*var(--edge)));max-height:calc(100vh - 225px);overflow-y:auto;padding:19px;border-radius:20px;background:#0b111cf5;z-index:3}
+#sheet h3{font-size:18px;font-weight:560;margin:0 0 16px;letter-spacing:-.4px}
+#closeSheet{position:absolute;top:9px;right:10px}
+#sheet p{font-size:13px;color:#c3cddb;line-height:1.6;margin:10px 0}#sheet .item{width:100%;height:40px;justify-content:space-between;padding:0 7px;font-size:13px}
+#sheet .item svg{width:16px;color:var(--mute)}
+#sheet .item span:first-child{display:flex;align-items:center;gap:10px}
+#sheet .switch{display:inline-flex;align-items:center;background:#ffffff21;width:30px;height:18px;border-radius:12px;padding:3px}#sheet .switch:after{content:'';background:#bfcbd1;width:12px;height:12px;border-radius:50%}#sheet button[aria-pressed=true] .switch{justify-content:flex-end;background:#926d3c}#sheet button[aria-pressed=true] .switch:after{background:var(--gold)}
+#sheet .guide{display:flex;justify-content:space-between;padding:7px 0;font-size:13px;color:#c6d0db}
+#sheet .guide b{font-weight:500;color:#fff}#sheet hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+#loading{z-index:10;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 70%,#172b44,#040813);transition:opacity .4s}
+#loading strong{display:block;font-size:32px;letter-spacing:-1.2px;font-weight:530}#status{font-size:13px;color:#c8d2dd;margin-top:14px;max-width:80vw}
+#detail{position:fixed;z-index:9;inset:0;background:#050912}#detail iframe{height:100%;width:100%;border:none}#exitDetail{position:absolute;left:18px;top:83px;padding:10px 16px}
+[hidden]{display:none!important}
+@media(max-width:820px){
+ #bar .wide span,#location,#counter{display:none}#bar .wide{width:37px;padding:0}#bar button{width:36px}
+ #caption{max-width:70vw}#bar{bottom:calc(var(--edge) + 21px)}#attribution{font-size:9px}
+}
+@media(max-width:680px){
+ header{gap:8px}header svg{width:27px;height:34px}h1{font-size:18px}header .kicker{font-size:8px;letter-spacing:2.1px}
+ #finder{width:42vw}#finder.open{width:calc(100vw - 2*var(--edge))}
+ #searchBox{height:39px;gap:7px;padding:0 11px}#search{font-size:16px}#searchBox kbd{display:none}
+ #caption{max-width:calc(100vw - 90px);bottom:105px}#bar{left:var(--edge);right:auto;bottom:36px}
+ h2{font-size:34px;margin:8px 0 13px}.kicker{font-size:9px}
+ #tools{right:12px;top:40%}#tools button{width:34px;height:35px}#compass{width:42px!important;height:42px!important}
+ #sheet{bottom:96px;max-height:calc(100dvh - 169px)}
+ #attribution{font-size:9px;bottom:12px}#bar .controls{padding:4px}#play{font-size:13px}#enter{height:36px}#counter{display:inline}
+}
+@media(max-height:540px){#tools{top:45%;transform:translateY(-50%) scale(.8)}#caption{bottom:32px}h2{font-size:25px;margin:6px 0 9px}#bar{left:auto;right:var(--edge);bottom:32px}#sheet{bottom:88px;max-height:calc(100dvh - 155px)}}
+#explore{position:absolute;top:calc(var(--edge)*.81);left:50%;transform:translateX(-50%);padding:4px 6px}
+#explore button{width:auto;height:36px;font-size:13px;padding:0 10px;font-weight:540}
+#explore #street svg{color:var(--gold);width:17px}#explore #speed{color:var(--gold);min-width:46px}
+#sheet .near{display:flex;width:100%;justify-content:space-between;text-align:left;white-space:normal;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+#sheet .near small{white-space:nowrap;color:var(--gold)}
+#sheet .more{font-size:13px;letter-spacing:.1px;color:var(--gold);padding:8px 0}
+#sheet .guide b{max-width:62%;text-align:right}
+@media(max-width:1180px){#explore{top:calc(var(--edge) + 56px);left:var(--edge);transform:none}#explore button{font-size:12px;height:30px;padding:0 7px}#finder.open~#explore{display:none}}
+@media(max-width:680px){#bar button{width:calc((100vw - 72px)/7);max-width:36px}#caption{max-width:calc(100vw - 50px)}h2{font-size:29px}#play{padding:0 10px}#enter{padding:0 7px;font-size:12px}#explore{top:calc(var(--edge) + 46px)}#caption #counter{display:none}}
+@media(max-height:490px){#explore{top:74px}#tools{top:51%;transform:translateY(-50%) scale(.69)}}
+#sheet .category{font-size:11px;color:#aeb7c7;margin-top:3px}#eyebrow{max-width:min(83vw,520px);line-height:1.42}#subway{color:var(--gold)}
+#metro{position:fixed;z-index:12;inset:0;background:#08111d;--gap:clamp(14px,2vw,32px)}
+#metro canvas{position:absolute;inset:0;touch-action:none;cursor:grab}
+#metro canvas:active{cursor:grabbing}
+#metro .glass{border-radius:16px;background:rgba(10,18,28,.9)}
+#railTop{position:absolute;left:var(--gap);top:var(--gap);display:flex;gap:8px}
+#railTop button,#railModes button,#railActions button{font-weight:600;height:38px;padding:0 14px;border-radius:11px}
+#railMenu,#railCard{position:absolute;left:var(--gap);padding:19px;width:min(352px,calc(100% - 2 * var(--gap)))}
+#railMenu{top:calc(var(--gap) + 52px);width:min(320px,calc(100% - 2 * var(--gap)));z-index:2}
+#railTitle{font-weight:650;font-size:29px;letter-spacing:-1px;margin:2px 0 12px}
+#railSearch,#towards{border:1px solid var(--line);background:#ffffff0a;width:100%;padding:10px;border-radius:9px;font-size:14px;color:white;min-width:0}
+#railResults{position:absolute;left:0;right:0;top:133px;background:#101c2b;padding:8px;border:1px solid var(--line);border-radius:12px;max-height:40vh;overflow:auto}
+#railResults button{display:block;width:100%;text-align:left;padding:9px;white-space:normal}
+#railResults small{color:#9cb0c6;display:block}
+#railLines,#services,#railModes,#railActions{display:flex;gap:7px;align-items:center;margin-top:12px}
+#railLines,#services{flex-wrap:wrap}
+#metro button.dot{font:700 14px Helvetica,Arial;width:28px;height:28px;border-radius:100%;flex:none}
+#metro button.dot[aria-pressed=true]{box-shadow:0 0 0 2px #111a24,0 0 0 3.5px #fff}
+#railAll{font-size:13px;color:var(--gold);margin:12px 0 0}
+#railCard{bottom:var(--gap);width:min(390px,calc(100% - 2 * var(--gap)))}
+#railName{display:block;font-size:25px;letter-spacing:-.7px;margin:4px 0}
+#railMeta,#railNote{font-size:13px;color:#ccd3dc}
+#railNote{margin-top:12px;font-size:12px;color:#a9b7c8}
+#railModes button,#railActions button{background:#ffffff12;flex:auto}
+#railModes button.primary{background:var(--gold);color:#141a20}
+#railModes button[aria-pressed=true]{background:#fff;color:#0b141f}
+#railZoom{position:absolute;right:var(--gap);bottom:var(--gap);padding:4px}
+#railZoom button{display:block;width:40px;height:40px;font-size:22px}
+#metro.onTrain #railMenu,#metro.onTrain #railZoom,#metro.onTrain #services,#metro.onTrain #railActions{display:none}
+#metro.onTrain #railCard{width:auto;max-width:calc(100vw - 2 * var(--gap))}
+@media(max-height:780px),(max-width:730px){
+ #railMenu .kicker,#railTitle{display:none}
+ #railMenu,#railCard{padding:13px}
+ #railResults{top:55px}
+ #railLines{flex-wrap:nowrap;overflow:auto;padding:5px;margin:4px -4px -6px}
+ #railAll{margin-top:8px}
+ #railName{font-size:20px}
+ #railModes button{padding:0 9px;font-size:13px}
+}
+@media(max-width:730px){
+ #railMenu{width:calc(100% - 2 * var(--gap))}
+ #railZoom{top:calc(var(--gap) + 195px);bottom:auto}
+ #railCard{max-height:40vh;overflow:auto}
+ #railActions,#railModes,#services{margin-top:7px}
+ #railNote{margin-top:6px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #railCard{left:auto;right:var(--gap);max-height:90vh;overflow:auto;width:42%}
+ #railMenu{width:40%}
+ #railZoom{top:auto;right:auto;left:var(--gap)}
+ #railZoom button{display:inline-block}
+}
+@media(max-width:395px){#explore button{padding:0 5px;gap:4px}#explore #street svg{display:none}#explore #speed{min-width:32px}}
+html,body{overscroll-behavior:none}
+#view[data-mode=rotate]{cursor:ew-resize}
+#view[data-mode]:active{cursor:grabbing}
+#hud #caption,#hud header,#hud #location,#hud #attribution{pointer-events:none}
+body:not(.clean) #caption button,body:not(.clean) #attribution a{pointer-events:auto}
+#tools #dragModes button{width:46px;height:46px;flex-direction:column;gap:3px;font-size:10px;font-weight:560}
+#dragModes button[aria-pressed=true]{color:#25190b;background:var(--gold)}
+#tools{gap:9px}
+@media(max-width:680px),(max-height:590px){
+ #tools{gap:6px;top:46%}
+ #tools #dragModes button{width:40px;height:39px;font-size:10px;gap:1px}
+ #dragModes svg{width:16px;height:16px}
+ #tools .controls{padding:3px}
+}
+@media(max-height:520px){
+ #tools{top:48%;transform:translateY(-50%) scale(.76)}
+ #tools .controls:not(#dragModes){display:grid;grid-template-columns:1fr 1fr}
+ #tools .rule{display:none}
+ #tools #dragModes{flex-direction:row}
+}
+@media(max-height:420px){#tools{top:49%;transform:translateY(-50%) scale(.68);right:4px}}
+@media(max-width:380px){#caption .row{gap:5px}#caption #archView{padding:0 6px!important;font-size:12px}#prev,#next{width:32px}}
+</style></head>
+<body>
+<canvas id="view" aria-label="Interactive three-dimensional map of Manhattan and the surrounding waterfront" tabindex="0"></canvas>
+<canvas id="overlay" aria-hidden="true"></canvas><div id="shade"></div>
+<div id="hud">
+<header>
+<svg viewBox="0 0 42 46" aria-hidden="true"><path d="M2 41h38M5 41V23l7-4v22m4 0V14h3V8h3V2m0 6h3v6h3v27m4 0V19l6 3v19M22 18v18M8.5 27v9M35 26v10"/></svg>
+<div><h1>Manhattan</h1><div class="kicker" id="edition">After Dark</div></div>
+</header>
+<div id="finder" class="glass"><div id="searchBox"><i data-icon="search"></i><input id="search" type="text" placeholder="Find a street or landmark" aria-label="Find a street or landmark" autocomplete="off" spellcheck="false"><kbd>/</kbd></div><div id="results"></div></div>
+<div id="explore" class="glass controls"><button id="street" title="Street view at Spring and Lafayette (S)"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m6 12 3-4 5-1 3 5 4 1M13 8l-2 6 5 3 1 5M11 14l-2 4-5 3"/></svg>Street view</button><div class="rule"></div><button id="subway" title="Explore the subway (M)"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14m-7-8v8M9 15h.1m5.9 0h.1M9 18l-3 4m9-4 3 4"/></svg>Subway</button><div class="rule"></div><button id="guide" title="Explore nearby (I)">Nearby</button><div class="rule"></div><button id="speed" title="Change simulation speed (P)">1×</button></div>
+<div id="tools"><button id="compass" class="glass" title="Face north (N)" aria-label="Face north"><svg viewBox="0 0 36 36"><path fill="#ffcc80" d="M18 9l5 11-5-2-5 2Z"/><path fill="#a5b2c0" d="M18 29l5-10-5 2-5-2Z"/><text x="18" y="8" font-size="7.5" font-weight="700" fill="#ffdc9f" text-anchor="middle">N</text></svg></button>
+<div class="controls glass" id="dragModes" role="group" aria-label="Drag controls">
+<button id="rotateMode" aria-pressed="true" title="Drag to rotate and tilt"><svg viewBox="0 0 24 24"><path d="M5 9a8 8 0 1 1 0 6M5 4v5h5"/><path d="M3 12h17" stroke-dasharray="2 3"/></svg>Rotate</button>
+<button id="panMode" aria-pressed="false" title="Drag to move the map"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>Pan</button>
+</div>
+<div class="controls glass"><button id="in" data-icon="plus" title="Zoom in (+)"></button><button id="out" data-icon="minus" title="Zoom out (−)"></button><div class="rule"></div><button id="overview" data-icon="overview" title="Whole island (1)"></button><button id="reset" data-icon="reset" title="Reset view (R)"></button></div></div>
+<div id="caption"><div class="kicker" id="eyebrow"></div><h2 id="place"></h2><div class="row">
+<button id="play" title="Play or pause the city tour (T)"></button>
+<button class="glass" id="prev" data-icon="prev" title="Previous view ([)"></button><span id="counter"></span><button class="glass" id="next" data-icon="next" title="Next view (])"></button>
+<button class="glass" id="archView" style="padding:0 12px;height:42px;color:var(--gold)" hidden>View arch</button>
+<button class="glass" id="enter" hidden>Enter SoHo</button>
+</div></div>
+<div id="bar" class="controls glass">
+<button class="wide" id="views" title="Saved views (V)"><i data-icon="camera"></i><span>Views</span></button>
+<button class="wide" id="layers" title="Map layers (L)"><i data-icon="layers"></i><span>Layers</span></button>
+<div class="rule"></div><button id="light" data-icon="sun" title="Switch to daylight (D)"></button><button id="orbit" data-icon="orbit" title="Auto-orbit (A)"></button>
+<button id="hide" data-icon="hide" title="Hide interface (H)"></button><button id="expand" data-icon="expand" title="Fullscreen (F)"></button><button id="help" data-icon="help" title="Controls and map details (?)"></button>
+</div>
+<div id="sheet" class="glass" hidden></div>
+<div id="attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://download.bbbike.org/osm/bbbike/NewYork/" target="_blank" rel="noopener">BBBike</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a></div><div id="location"></div>
+</div>
+<button class="square glass" id="resume" data-icon="show" title="Restore interface (H)"></button><div id="progress"></div>
+<div id="metro" hidden role="dialog" aria-modal="true" aria-label="New York City subway">
+ <canvas id="railMap" aria-label="Drag to pan, scroll to zoom and select a station"></canvas>
+ <canvas id="railScene" hidden aria-label="Drag to look around the station or train. Scroll to zoom."></canvas>
+ <div id="railTop"><button class="glass" id="railExit">← Manhattan</button><button id="railBack" class="glass" hidden>Network</button><button class="glass" id="railPause">Pause</button></div>
+ <div id="railMenu" class="glass">
+  <div class="kicker">New York City · MTA data</div>
+  <div id="railTitle">Subway</div>
+  <input id="railSearch" autocomplete="off" placeholder="Find a station" aria-label="Find a station">
+  <div id="railResults" hidden></div>
+  <div id="railLines"></div>
+  <button id="railAll">All lines · 496 stations</button>
+ </div>
+ <div id="railZoom" class="glass"><button id="railIn" aria-label="Zoom in">+</button><button id="railOut" aria-label="Zoom out">−</button></div>
+ <div id="railCard" class="glass">
+  <div id="railKicker" class="kicker"></div>
+  <strong id="railName"></strong>
+  <div id="railMeta"></div>
+  <div id="services"></div>
+  <div id="railActions"><button id="reverseTrain" title="Change direction">⇄</button><select id="towards" aria-label="Choose destination"></select></div>
+  <div id="railModes"><button id="platformView">Enter platform</button><button id="trackView" hidden>Trackside</button><button id="rideView">Ride train</button></div>
+  <div id="railNote"></div>
+ </div>
+</div>
+<div id="detail" hidden><button class="glass" id="exitDetail">← Back to Manhattan</button></div>
+<div id="loading"><div><div class="kicker">New York City</div><strong>Manhattan</strong><div id="status">Preparing the city…</div></div></div>
+<script>
+function report(e){document.getElementById('loading').style.opacity=1;document.getElementById('loading').hidden=false;document.getElementById('status').textContent=(e.message||String(e))+(e.stack?.match(/html:(\d+):/)?.[1]?" · line "+e.stack.match(/html:(\d+):/)[1]:"")}
+window.addEventListener('error',e=>report(e.error||e));window.addEventListener('unhandledrejection',e=>report(e.reason));
+</script>
+<!-- SCRIPTS -->
+</body></html>

@@ -1,0 +1,17 @@
+{
+  "tagged_height": 132295,
+  "building_parts": 16549,
+  "fallback": 42668,
+  "from_levels": 1487,
+  "road_segments": 35253,
+  "paths": 37530,
+  "canopies": 86362,
+  "tiles": 867,
+  "named_routes": 2937,
+  "signals": 7490,
+  "tagged_sign_nodes": 94,
+  "museums": 118,
+  "named_places": 4256,
+  "shop_and_dining_points": 13944,
+  "nyc_roof": 585
+}

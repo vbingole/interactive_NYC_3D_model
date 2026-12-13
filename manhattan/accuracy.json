@@ -1,0 +1,13 @@
+{
+  "invalid_source_outlines": 58,
+  "interior_rings": 1374,
+  "scene_footprints": 177035,
+  "municipal_footprints": 133876,
+  "footprints_iou_72": 93947,
+  "updated_estimates": 467,
+  "updated_floor_counts": 118,
+  "tagged_height_differences": 478,
+  "named_surface_street_paths": 19890,
+  "city_centerlines": 122360,
+  "street_paths_same_name_within_12m": 14262
+}

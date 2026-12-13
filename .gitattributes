@@ -3,3 +3,9 @@
 *.mp4 binary
 index.html linguist-generated=true
 tests/camera.json linguist-generated=true
+
+*.gz binary
+*.png binary
+manhattan/Manhattan.html linguist-generated=true
+manhattan/src/*.min.js linguist-vendored=true
+manhattan/*.csv -text
